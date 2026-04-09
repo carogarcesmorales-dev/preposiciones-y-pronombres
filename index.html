@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Práctica de Español: Preposiciones y Pronombres</title>
+    <!-- Cargamos Tailwind CSS desde CDN para el diseño -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .input-field {
+            border-bottom: 2px solid #cbd5e1;
+            outline: none;
+            transition: border-color 0.3s;
+            padding: 0 5px;
+            width: 160px;
+        }
+        .input-field:focus {
+            border-bottom-color: #3b82f6;
+        }
+        .correct {
+            color: #059669;
+            font-weight: bold;
+        }
+        .incorrect {
+            color: #dc2626;
+            font-weight: bold;
+            text-decoration: line-through;
+        }
+        .feedback-correct {
+            border-color: #10b981;
+            background-color: #ecfdf5;
+        }
+        .feedback-incorrect {
+            border-color: #ef4444;
+            background-color: #fef2f2;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen p-4 md:p-8 font-sans text-gray-800">
+    <div class="max-w-3xl mx-auto bg-white rounded-xl shadow-xl p-6 md:p-10 border border-slate-200">
+        <header class="mb-8 border-b pb-6 text-center">
+            <h1 class="text-3xl font-bold text-blue-800 uppercase tracking-tight">Español Interactivo</h1>
+            <h2 class="text-xl font-semibold text-slate-600 mt-1">Preposiciones y Pronombres Personales</h2>
+            <p class="mt-4 text-gray-600 italic leading-relaxed">
+                Completa las frases con la combinación correcta de <strong>preposición + pronombre</strong>. 
+                Presta atención a las formas irregulares (conmigo/contigo) y a los acentos.
+            </p>
+        </header>
+
+        <div id="exercise-list" class="space-y-6">
+            <!-- Los ejercicios se generan dinámicamente con JavaScript -->
+        </div>
+
+        <div class="mt-12 flex flex-col items-center gap-5 pt-6 border-t">
+            <button id="check-btn" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-10 rounded-lg transition-all shadow-lg hover:shadow-xl active:scale-95">
+                Verificar mis respuestas
+            </button>
+            <div id="result-summary" class="hidden text-center">
+                <p id="final-score" class="text-2xl font-bold text-blue-900"></p>
+                <button id="reset-btn" class="mt-3 text-sm text-blue-600 hover:text-blue-800 font-medium flex items-center gap-2 mx-auto">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    </svg>
+                    Intentar de nuevo
+                </button>
+            </div>
+        </div>
+        
+        <footer class="mt-10 pt-6 text-center text-xs text-gray-400 border-t border-slate-100">
+            Material de apoyo para estudiantes de español.
+        </footer>
+    </div>
+
+    <script>
+        // Datos del ejercicio
+        const questions = [
+            { id: 1, textBefore: "Este correo electrónico no es para Juan, es ", target: ["para mí"], hint: "Muista tilde: mí.", translation: "minulle", points: 1 },
+            { id: 2, textBefore: "Nuestra casa está lejos ", target: ["de ti"], hint: "Prepositio 'lejos' tarvitsee sanan 'de'. Pronominissa 'ti' ei ole aksenttia.", translation: "sinusta", points: 2 },
+            { id: 3, textBefore: "Mis amigos van al restaurante ", target: ["sin mí"], hint: "Käytä prepositiota 'sin' + 1. persoonan pronomini tildellä.", translation: "ilman minua", points: 1 },
+            { id: 4, textBefore: "¿Te gusta bailar ", target: ["conmigo"], textAfter: "?", hint: "Epäsäännöllinen muoto: con + mí.", translation: "minun kanssani", points: 1 },
+            { id: 5, textBefore: "El profesor está enfadado ", target: ["con él"], hint: "Käytä 'con' ja muista 3. persoonan pronominin tilde.", translation: "hänen kanssaan (mies)", points: 1 },
+            { id: 6, textBefore: "La verdad es que no puedo vivir ", target: ["sin ti"], hint: "Käytä 'sin' + 2. persoonan pronomini (ei tildeä).", translation: "ilman sinua", points: 1 },
+            { id: 7, textBefore: "Oye, ¿puedo hablar un momento ", target: ["contigo"], textAfter: "?", hint: "Epäsäännöllinen muoto: con + ti.", translation: "sinun kanssasi", points: 2 },
+            { id: 8, textBefore: "Hoy voy a comprar estas flores ", target: ["para ella"], hint: "Käytä 'para' + 3. persoonan feminiini.", translation: "hänelle (nainen)", points: 1 },
+            { id: 9, textBefore: "Hay un paquete en la mesa; es ", target: ["de nosotros", "nuestro"], hint: "Voit käyttää prepositiorakennetta tai omistusmuotoa.", translation: "meiltä / meidän", points: 1 },
+            { id: 10, textBefore: "Mañana voy a la playa ", target: ["con vosotros"], hint: "Käytä 'con' + 2. persoonan monikko.", translation: "teidän kanssanne (monikko)", points: 1 },
+            { id: 11, textBefore: "No quiero ir al cine ", target: ["con ellos"], hint: "Käytä 'con' + monikon 3. persoona.", translation: "heidän kanssaan", points: 1 }
+        ];
+
+        const listContainer = document.getElementById('exercise-list');
+
+        function init() {
+            listContainer.innerHTML = '';
+            questions.forEach((q, index) => {
+                const item = document.createElement('div');
+                item.className = 'p-5 border-2 rounded-xl transition-all bg-white border-slate-100 hover:border-blue-100';
+                item.id = `item-${index}`;
+                
+                item.innerHTML = `
+                    <div class="flex flex-col md:flex-row md:items-baseline gap-2">
+                        <span class="font-bold text-slate-400 mr-2">${index + 1}.</span>
+                        <div class="flex-grow">
+                            <span class="text-lg">${q.textBefore}</span>
+                            <input type="text" id="input-${index}" class="input-field bg-transparent text-blue-700 font-medium text-center" placeholder="..." autocomplete="off" spellcheck="false">
+                            <span class="text-lg">${q.textAfter || ''}</span>
+                            <span class="ml-2 text-sm text-gray-400 italic">(${q.translation})</span>
+                        </div>
+                    </div>
+                    <div class="mt-3 flex items-center gap-4">
+                        <button onclick="toggleHint(${index})" class="text-xs font-semibold text-blue-500 uppercase tracking-wider hover:text-blue-700 focus:outline-none">
+                            Pista / Vihje
+                        </button>
+                        <span id="hint-${index}" class="hidden text-xs text-amber-600 bg-amber-50 px-2 py-1 rounded border border-amber-100 italic">${q.hint}</span>
+                        <span id="result-${index}" class="hidden text-sm ml-auto"></span>
+                    </div>
+                `;
+                listContainer.appendChild(item);
+            });
+        }
+
+        window.toggleHint = (index) => {
+            const hint = document.getElementById(`hint-${index}`);
+            hint.classList.toggle('hidden');
+        };
+
+        document.getElementById('check-btn').addEventListener('click', () => {
+            let correctCount = 0;
+            let totalPoints = 0;
+            let earnedPoints = 0;
+
+            questions.forEach((q, index) => {
+                const input = document.getElementById(`input-${index}`);
+                const result = document.getElementById(`result-${index}`);
+                const container = document.getElementById(`item-${index}`);
+                const userVal = input.value.trim().toLowerCase().replace(/\s+/g, ' ');
+                
+                // Comprobamos si el valor del usuario coincide con alguna de las opciones aceptadas
+                const isCorrect = q.target.some(option => option.toLowerCase() === userVal);
+                
+                totalPoints += q.points;
+                result.classList.remove('hidden');
+                
+                if (isCorrect) {
+                    earnedPoints += q.points;
+                    correctCount++;
+                    container.className = 'p-5 border-2 rounded-xl feedback-correct shadow-sm';
+                    result.innerHTML = `<span class="correct">✓ ¡Bien!</span>`;
+                } else {
+                    container.className = 'p-5 border-2 rounded-xl feedback-incorrect shadow-sm';
+                    // Mostramos la primera opción como referencia en caso de error
+                    result.innerHTML = `<span class="incorrect">${userVal || '—'}</span> <span class="correct">→ ${q.target[0]}</span>`;
+                }
+                input.disabled = true;
+            });
+
+            const scoreText = document.getElementById('final-score');
+            const summary = document.getElementById('result-summary');
+            scoreText.textContent = `Puntuación: ${earnedPoints} / ${totalPoints} puntos`;
+            summary.classList.remove('hidden');
+            document.getElementById('check-btn').classList.add('hidden');
+        });
+
+        document.getElementById('reset-btn').addEventListener('click', () => {
+            document.getElementById('result-summary').classList.add('hidden');
+            document.getElementById('check-btn').classList.remove('hidden');
+            init();
+        });
+
+        // Inicializar al cargar
+        window.onload = init;
+    </script>
+</body>
+</html>
